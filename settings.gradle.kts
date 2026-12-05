@@ -14,8 +14,8 @@ rootProject.name = "ZLS-API"
 rootProject.buildFileName = "root.gradle.kts"
 
 val versionList = listOf(
+    "26.3-fabric",
     "26.2-fabric",
-    "26.1.2-fabric",
 )
 versionList.forEach { version ->
     file("versions/$version").mkdirs()
