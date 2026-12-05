@@ -14,8 +14,6 @@
     },
     "environment": "client",
     "depends": {
-        "fabricloader": ">=0.18.0",
-        "fabric-api": ">=$min_fabric_api_version",
-        "fabric-language-kotlin": "*"
+        "fabricloader": ">=0.18.0"
     }
 }
