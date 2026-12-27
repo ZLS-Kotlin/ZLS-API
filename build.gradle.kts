@@ -1,8 +1,5 @@
 plugins {
-    kotlin("jvm")
-    id("maven-publish")
-    id("gg.essential.multi-version")
-    id("gg.essential.defaults")
+    java
 }
 
 version = "1.0.0"
@@ -17,49 +14,32 @@ tasks {
             ))
         }
     }
-}
 
-afterEvaluate {
-    val hasRemapJar = tasks.findByName("remapJar") != null
-    val outputTaskName = if (hasRemapJar) "remapJar" else "jar"
-
-    tasks.register<Copy>("collectJars") {
-        group = "build"
-        description = "Copies this version's non-shadowed JARs to main/jars"
-
-        val outputDir = projectDir.resolve("../../jars").normalize()
-        dependsOn(outputTaskName)
-
-        from(tasks.named(outputTaskName)) {
-            include("*.jar")
-            exclude { it.name.contains(" 1.2") && it.name.contains("-all") }
-            rename {
-                "${rootProject.name}+${project.platform.mcVersionStr}.jar"
-            }
+    jar {
+        archiveFileName.set("${rootProject.name}.jar")
+        destinationDirectory.set(file("jars"))
+        manifest {
+            attributes("Fabric-Mapping-Namespace" to "official")
         }
-        into(outputDir)
-        val modsDir = providers.gradleProperty("modsDir.${project.platform.mcVersion}").orNull
-        if (modsDir != null) {
-            val jars = source
-            doLast {
+    }
+
+    register("collectJars") {
+        group = "build"
+        description = "Copies the JAR to every mods folder"
+        dependsOn(jar)
+
+        val modsDirs = providers.gradlePropertiesPrefixedBy("modsDir.").get().values
+        doLast {
+            modsDirs.forEach { modsDir ->
                 project.copy {
-                    from(jars)
+                    from(jar)
                     into(modsDir)
                 }
             }
         }
     }
 
-    tasks.named("build") {
+    build {
         finalizedBy("collectJars")
-    }
-
-    configurations.named("default") {
-        isCanBeConsumed = true
-        isCanBeResolved = false
-    }
-
-    artifacts {
-        add("default", tasks.named(outputTaskName))
     }
 }
